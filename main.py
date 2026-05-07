@@ -7,10 +7,12 @@ import numpy as np
 import pandas as pd
 from data.data import process_data
 from keras.models import load_model
-from keras.utils.vis_utils import plot_model
+from keras.utils import plot_model
 import sklearn.metrics as metrics
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+import argparse
+
 warnings.filterwarnings("ignore")
 
 
@@ -94,9 +96,16 @@ def plot_results(y_true, y_preds, names):
 
 
 def main():
-    lstm = load_model('model/lstm.h5')
-    gru = load_model('model/gru.h5')
-    saes = load_model('model/saes.h5')
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--plot-models",
+        action="store_true",
+        help="Generate a diagram for each of the models under './images/'. This may be a pain to get working on Windows.")
+    args = parser.parse_args()
+
+    lstm = load_model('model/lstm.keras')
+    gru = load_model('model/gru.keras')
+    saes = load_model('model/saes.keras')
     models = [lstm, gru, saes]
     names = ['LSTM', 'GRU', 'SAEs']
 
@@ -108,12 +117,12 @@ def main():
 
     y_preds = []
     for name, model in zip(names, models):
-        if name == 'SAEs':
-            X_test = np.reshape(X_test, (X_test.shape[0], X_test.shape[1]))
-        else:
-            X_test = np.reshape(X_test, (X_test.shape[0], X_test.shape[1], 1))
-        file = 'images/' + name + '.png'
-        plot_model(model, to_file=file, show_shapes=True)
+        X_test = np.reshape(X_test, (X_test.shape[0], X_test.shape[1]))
+
+        if args.plot_models:
+            file = 'images/' + name + '.png'
+            plot_model(model, to_file=file, show_shapes=True)
+
         predicted = model.predict(X_test)
         predicted = scaler.inverse_transform(predicted.reshape(-1, 1)).reshape(1, -1)[0]
         y_preds.append(predicted[:288])

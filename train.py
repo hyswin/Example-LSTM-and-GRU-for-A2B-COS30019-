@@ -33,12 +33,12 @@ def train_model(model, X_train, y_train, name, config):
         epochs=config["epochs"],
         validation_split=0.05)
 
-    model.save('model/' + name + '.h5')
+    model.save('model/' + name + '.keras')
     df = pd.DataFrame.from_dict(hist.history)
     df.to_csv('model/' + name + ' loss.csv', encoding='utf-8', index=False)
 
 
-def train_seas(models, X_train, y_train, name, config):
+def train_saes(models, X_train, y_train, name, config):
     """train
     train the SAEs model.
 
@@ -56,8 +56,8 @@ def train_seas(models, X_train, y_train, name, config):
     for i in range(len(models) - 1):
         if i > 0:
             p = models[i - 1]
-            hidden_layer_model = Model(input=p.input,
-                                       output=p.get_layer('hidden').output)
+            hidden_layer_model = Model(inputs=p.layers[0].input,
+                                       outputs=p.get_layer('hidden').output)
             temp = hidden_layer_model.predict(temp)
 
         m = models[i]
@@ -91,18 +91,19 @@ def main(argv):
     file2 = 'data/test.csv'
     X_train, y_train, _, _, _ = process_data(file1, file2, lag)
 
+    X_train = np.reshape(X_train, (X_train.shape[0], X_train.shape[1]))
+
     if args.model == 'lstm':
-        X_train = np.reshape(X_train, (X_train.shape[0], X_train.shape[1], 1))
         m = model.get_lstm([12, 64, 64, 1])
         train_model(m, X_train, y_train, args.model, config)
-    if args.model == 'gru':
-        X_train = np.reshape(X_train, (X_train.shape[0], X_train.shape[1], 1))
+    elif args.model == 'gru':
         m = model.get_gru([12, 64, 64, 1])
         train_model(m, X_train, y_train, args.model, config)
-    if args.model == 'saes':
-        X_train = np.reshape(X_train, (X_train.shape[0], X_train.shape[1]))
+    elif args.model == 'saes':
         m = model.get_saes([12, 400, 400, 400, 1])
-        train_seas(m, X_train, y_train, args.model, config)
+        train_saes(m, X_train, y_train, args.model, config)
+    else:
+        print(args.model + " is not a valid model type")
 
 
 if __name__ == '__main__':

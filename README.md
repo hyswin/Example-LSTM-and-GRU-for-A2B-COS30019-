@@ -2,10 +2,16 @@
 Traffic Flow Prediction with Neural Networks(SAEs、LSTM、GRU).
 
 ## Requirement
-- Python 3.6    
-- Tensorflow-gpu 1.5.0  
-- Keras 2.1.3
-- scikit-learn 0.19
+- Python 3.14
+- Tensorflow 2.21.0
+- Keras 3.14.0
+- scikit-learn 1.8.0
+
+You can install all requirements using:
+
+```
+pip install -r requirements.txt
+```
 
 ## Train the model
 
@@ -15,7 +21,7 @@ Traffic Flow Prediction with Neural Networks(SAEs、LSTM、GRU).
 python train.py --model model_name
 ```
 
-You can choose "lstm", "gru" or "saes" as arguments. The ```.h5``` weight file was saved at model folder.
+You can choose "lstm", "gru" or "saes" as arguments. The ```.keras``` weight file was saved at model folder.
 
 
 ## Experiment
@@ -32,6 +38,12 @@ Data are obtained from the Caltrans Performance Measurement System (PeMS). Data 
 
 ```
 python main.py
+```
+
+If you want to generate visual representations for each of the models (which will be stored under "images/"), add the "--plot-models" argument. Please note that this may require additional effort to get working on Windows.
+
+```
+python main.py --plot-models
 ```
 
 These are the details for the traffic flow prediction experiment.
